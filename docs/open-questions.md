@@ -1,0 +1,10 @@
+# Open questions
+
+| ID | Question | Affects | What the suite does |
+|---|---|---|---|
+| Q-1 | Is `__686__` defined by any production build of CcspHotspot (XB3/XB6 Atom, XB7/XB8 Broadcom)? Without it the snooper writes the IP total length of every packet it changes in host byte order (F-8); a receiver on the wire drops such a packet, which would break hotspot DHCP everywhere it is built that way. Does the bridge path of br_netfilter fix the field before the frame leaves? | REQ-RLY-4 | relay/ip_length reads the header with a raw socket of the gateway and expects FAILED on both builds (D-16); the impact on a real gateway is not claimed |
+| Q-2 | The lab hooks INPUT, not FORWARD on a bridge (D-1). Does anything on the bridge path (br_netfilter, conntrack defragmentation of bridged frames) change what the snooper gets, in particular the reassembly of the fragments F-2 needs? | F-2, REQ-RLY-* | INPUT; the result of F-2 on a real gateway needs a target with br_netfilter |
+| Q-3 | What does the kernel do with a packet the snooper never answers (larger than its 4096-byte buffer, D-13)? It stays in the queue; after enough of them the queue is full and DHCP of every hotspot client is dropped. | A1 | not tested; idea kept in security-ideas.md |
+| Q-4 | Coverage of the flagged lines and an strace layer (trace levels of the skill) are not recorded. | every finding | `trace.not-assessed`; the tests prove the target was reached with the snooper's own debug lines and ASan (D-8) |
+| Q-5 | A Release removes the client-list entry of the chaddr it carries (snoop_RemoveClientListEntry). Can a client remove another client from the list (and its hostname and status in the data model)? The fix of F-3 checks the sender only for the DHCP state, not for the client list. | REQ-ST-1 | not tested |
+| A-1 | Assumption: 172.20.20.20, the only Ack address that closes the DHCP state, is not the address real hotspot clients get. If the hotspot servers hand out exactly that address to every client, F-9 does not apply. | REQ-ST-3 | state/lease_renew with 172.20.20.20 (passes) and 10.20.20.20 (fails on both builds) |

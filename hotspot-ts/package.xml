@@ -1,0 +1,55 @@
+<?xml version="1.0" ?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Copyright (C) 2026 Interpretica Unipessoal Lda -->
+<package version="1.0">
+    <description>rdkcentral/hotspot: the DHCP snooper and the clients of a hotspot SSID</description>
+    <!-- @page hotspot-ts Hotspot Test Suite
+          @objective Robustness and security suite for the DHCP snooper of
+          rdkcentral/hotspot (source/hotspotfd/dhcpsnooper.c), the part of
+          CcspHotspot that adds option 82 to the DHCP messages of the
+          clients of a public Wi-Fi SSID and tells OneWifi to disconnect a
+          client whose DHCP stalls. The snooper runs unchanged with a lab
+          driver in a gateway container behind the NFQUEUE rule of
+          service_gre.sh; a client and a server run in their own
+          containers. The upstream builds are the known-bad control, the
+          fixed builds run next to them.
+          @par Test Groups:
+          - @ref hotspot-host-baseline - posture of the agent
+          - @ref hotspot-deployment - the snooper as the gateway runs it
+          - @ref hotspot-relay - option 82 on the way through
+          - @ref hotspot-hostname - the Host Name option of a client
+          - @ref hotspot-options - the walks over the options
+          - @ref hotspot-state - the DHCP state per client
+    -->
+    <author mailto="maxim.menshikov@interpretica.io" />
+    <session track_conf="silent">
+        <prologue>
+            <script name="prologue">
+                <objective>Check the agent topology, Docker and the lab network. @md</objective>
+            </script>
+        </prologue>
+        <epilogue>
+            <script name="epilogue">
+                <objective>Remove the containers a killed test left. @md</objective>
+            </script>
+        </epilogue>
+        <run>
+            <package name="host-baseline" />
+        </run>
+        <run>
+            <package name="deployment" />
+        </run>
+        <run>
+            <package name="relay" />
+        </run>
+        <run>
+            <package name="hostname" />
+        </run>
+        <run>
+            <package name="options" />
+        </run>
+        <run>
+            <package name="state" />
+        </run>
+    </session>
+</package>

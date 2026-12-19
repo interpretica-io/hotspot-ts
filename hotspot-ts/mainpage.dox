@@ -1,0 +1,20 @@
+/**
+@mainpage hotspot-ts
+
+Test suite for the DHCP snooper of rdkcentral/hotspot. The snooper runs
+unchanged, with a lab driver, in a gateway container of the IUT agent
+behind the NFQUEUE rule of service_gre.sh; a client of the hotspot SSID
+runs in a container of the ATT agent, the DHCP server side in a
+container of the SRV agent. A subscriber on rbus stands in for OneWifi.
+
+- @ref hotspot-host-baseline: posture of the IUT host.
+- @ref hotspot-deployment: build set, start, the event on rbus.
+- @ref hotspot-relay: option 82 added and removed (positive controls), a
+  client's own option 82 (F-7), the IP length (F-8).
+- @ref hotspot-hostname: the 64-byte hostname buffer (F-1).
+- @ref hotspot-options: option walks past the packet (F-2, F-4, F-5).
+- @ref hotspot-state: spoofed chaddr (F-3), state growth (F-6), lease
+  renewal (F-9).
+
+The requirements, decisions and findings are in docs/.
+*/

@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<trc_db>
+  <test name="hotspot-ts" type="package">
+    <objective>rdkcentral/hotspot: the DHCP snooper and the clients of a hotspot SSID</objective>
+    <notes />
+    <iter result="PASSED">
+      <notes />
+      <test name="prologue" type="script">
+        <objective>Check the agent topology, Docker and the lab network</objective>
+        <notes />
+        <iter result="PASSED"><notes /></iter>
+      </test>
+      <test name="epilogue" type="script">
+        <objective>Remove the containers a killed test left</objective>
+        <notes />
+        <iter result="PASSED"><notes /></iter>
+      </test>
+      <test name="host-baseline" type="package">
+        <objective>host-baseline</objective>
+        <notes />
+        <iter result="PASSED">
+          <notes />
+          <test name="accounts" type="script">
+            <objective>Audit /etc/passwd and /etc/shadow with tapi_fs_accounts_audit()</objective>
+            <notes />
+            <iter result="PASSED"><notes /></iter>
+          </test>
+          <test name="account_integrity" type="script">
+            <objective>Cross-check the accounts and the owners of the files under the roots</objective>
+            <notes />
+            <iter result="FAILED"><arg name="roots_param">/etc,/usr/bin,/usr/sbin</arg><notes /><results><result value="FAILED"><verdict>fs.owner: /usr/bin</verdict></result></results></iter>
+          </test>
+          <test name="fs_perm" type="script">
+            <objective>Check the permissions of a tree with tapi_fs_perm_check()</objective>
+            <notes />
+            <iter result="FAILED"><arg name="roots_param">/etc,/usr/bin,/usr/sbin</arg><notes /><results><result value="FAILED"><verdict>fs.owner: /usr/bin; fs.setgid: /usr/sbin; fs.setuid: /usr/bin; fs.setuid: /usr/sbin</verdict></result></results></iter>
+          </test>
+          <test name="proc_owners" type="script">
+            <objective>Read the UIDs of every process with the hotspot_proc_owners RPC</objective>
+            <notes />
+            <iter result="PASSED"><arg name="allow">sudo,su,pkexec,unix_chkpwd,polkit-agent-he,fusermount3,newgrp</arg><notes /></iter>
+          </test>
+        </iter>
+      </test>
+      <test name="deployment" type="package">
+        <objective>deployment</objective>
+        <notes />
+        <iter result="PASSED">
+          <notes />
+          <test name="install_manifest" type="script">
+            <objective>Check every entry of the build set with tapi_fs, and a control entry that must be missing</objective>
+            <notes />
+            <iter result="PASSED"><notes /></iter>
+          </test>
+          <test name="dut_up" type="script">
+            <objective>Start the lab, subscribe to the event of the snooper, check the addresses and a clean snooper; a subscription to an event nobody provides is the control</objective>
+            <notes />
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">plain</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">plain</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><notes /></iter>
+          </test>
+        </iter>
+      </test>
+      <test name="relay" type="package">
+        <objective>relay</objective>
+        <notes />
+        <iter result="PASSED">
+          <notes />
+          <test name="exchange" type="script">
+            <objective>Discover, Offer, Request and Ack through the snooper: option 82 added to the client messages and removed from the replies</objective>
+            <notes />
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><notes /></iter>
+          </test>
+          <test name="client_option82" type="script">
+            <objective>A Discover with the client's own option 82 before or after option 53: only the snooper's may pass</objective>
+            <notes />
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="place">before</arg><notes /><results><result value="FAILED"><verdict>relayed Discover: option 82 is not the snooper's</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="place">after</arg><notes /></iter>
+            <iter result="FAILED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="place">before</arg><notes /><results><result value="FAILED"><verdict>relayed Discover: option 82 is not the snooper's</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="place">after</arg><notes /></iter>
+          </test>
+          <test name="ip_length" type="script">
+            <objective>The IP total length of a request or a reply the snooper changed, read by a raw socket of the gateway</objective>
+            <notes />
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="dir">request</arg><notes /><results><result value="FAILED"><verdict>the IP total length of the changed packet is not its length</verdict></result></results></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="dir">reply</arg><notes /><results><result value="FAILED"><verdict>the IP total length of the changed packet is not its length</verdict></result></results></iter>
+            <iter result="FAILED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="dir">request</arg><notes /><results><result value="FAILED"><verdict>the IP total length of the changed packet is not its length</verdict></result></results></iter>
+            <iter result="FAILED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="dir">reply</arg><notes /><results><result value="FAILED"><verdict>the IP total length of the changed packet is not its length</verdict></result></results></iter>
+          </test>
+        </iter>
+      </test>
+      <test name="hostname" type="package">
+        <objective>hostname</objective>
+        <notes />
+        <iter result="PASSED">
+          <notes />
+          <test name="host_name" type="script">
+            <objective>A hostname of the iteration length: no memory error, the Discover passes whole, the hostname kept cut to 63 bytes</objective>
+            <notes />
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="len">0</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="len">1</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="len">63</arg><notes /></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="len">64</arg><notes /><results><result value="FAILED"><verdict>ASan stack-buffer-overflow WRITE in snoop_addRelayAgentOptions</verdict></result></results></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="len">65</arg><notes /><results><result value="FAILED"><verdict>relayed Discover: no DHCP payload</verdict></result></results></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="len">255</arg><notes /><results><result value="FAILED"><verdict>relayed Discover: no DHCP payload</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="len">0</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="len">1</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="len">63</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="len">64</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="len">65</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="len">255</arg><notes /></iter>
+          </test>
+        </iter>
+      </test>
+      <test name="options" type="package">
+        <objective>options</objective>
+        <notes />
+        <iter result="PASSED">
+          <notes />
+          <test name="remove_walk" type="script">
+            <objective>A client message with option 53 = Offer, option 82 and long options without END, up to the IP length of the iteration: no memory error, and a Discover still passes</objective>
+            <notes />
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">plain</arg><arg name="size">small</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">plain</arg><arg name="size">2000</arg><notes /></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">plain</arg><arg name="size">3990</arg><notes /><results><result value="FAILED"><verdict>the snooper ended with status 139</verdict></result></results></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">plain</arg><arg name="size">4000</arg><notes /><results><result value="FAILED"><verdict>the snooper ended with status 139</verdict></result></results></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">plain</arg><arg name="size">4020</arg><notes /><results><result value="FAILED"><verdict>trace.target-not-reached: the snooper did not walk the options of the message</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="size">small</arg><notes /></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="size">2000</arg><notes /><results><result value="FAILED"><verdict>ASan stack-buffer-overflow READ in snoop_removeRelayAgentOptions</verdict></result></results></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="size">3990</arg><notes /><results><result value="FAILED"><verdict>ASan stack-buffer-overflow READ in snoop_removeRelayAgentOptions</verdict></result></results></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="size">4000</arg><notes /><results><result value="FAILED"><verdict>ASan stack-buffer-overflow READ in snoop_removeRelayAgentOptions</verdict></result></results></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="size">4020</arg><notes /><results><result value="FAILED"><verdict>trace.target-not-reached: the snooper did not walk the options of the message</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">plain</arg><arg name="size">small</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">plain</arg><arg name="size">2000</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">plain</arg><arg name="size">3990</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">plain</arg><arg name="size">4000</arg><notes /></iter>
+            <iter result="FAILED"><arg name="build">fixed</arg><arg name="san">plain</arg><arg name="size">4020</arg><notes /><results><result value="FAILED"><verdict>trace.target-not-reached: the snooper did not walk the options of the message</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="size">small</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="size">2000</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="size">3990</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="size">4000</arg><notes /></iter>
+            <iter result="FAILED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="size">4020</arg><notes /><results><result value="FAILED"><verdict>trace.target-not-reached: the snooper did not walk the options of the message</verdict></result></results></iter>
+          </test>
+          <test name="stale_walk" type="script">
+            <objective>A long Discover, then one with option 53 only, with or without END: nothing of the first in the second</objective>
+            <notes />
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="end">TRUE</arg><notes /></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="end">FALSE</arg><notes /><results><result value="FAILED"><verdict>relayed B carries option 224 of the message before</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="end">TRUE</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="end">FALSE</arg><notes /></iter>
+          </test>
+          <test name="short_packet" type="script">
+            <objective>A whole Discover, then a UDP packet of the IP length of the iteration that is no DHCP message: it passes as sent</objective>
+            <notes />
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="ip_len">28</arg><notes /><results><result value="FAILED"><verdict>the short packet passed longer, with bytes the client did not send</verdict></result></results></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="ip_len">38</arg><notes /><results><result value="FAILED"><verdict>the short packet passed longer, with bytes the client did not send</verdict></result></results></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="ip_len">270</arg><notes /><results><result value="FAILED"><verdict>the short packet passed longer, with bytes the client did not send</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="ip_len">271</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="ip_len">300</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="ip_len">28</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="ip_len">38</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="ip_len">270</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="ip_len">271</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="ip_len">300</arg><notes /></iter>
+          </test>
+        </iter>
+      </test>
+      <test name="state" type="package">
+        <objective>state</objective>
+        <notes />
+        <iter result="PASSED">
+          <notes />
+          <test name="chaddr_spoof" type="script">
+            <objective>Two Discovers 3.5 s apart with the chaddr of the iteration; only the client itself may start its own disconnection, and its own stalled exchange is the control</objective>
+            <notes />
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="chaddr">self</arg><notes /></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="chaddr">victim</arg><notes /><results><result value="FAILED"><verdict>the snooper asked OneWifi to disconnect the victim address the client wrote into chaddr</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="chaddr">stranger</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="chaddr">self</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="chaddr">victim</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="chaddr">stranger</arg><notes /></iter>
+          </test>
+          <test name="chaddr_flood" type="script">
+            <objective>Discovers with invented chaddr values: the count of states and the memory of the snooper</objective>
+            <notes />
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="count">2000</arg><notes /><results><result value="FAILED"><verdict>the snooper keeps a client state for each address a client wrote into chaddr</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="count">2000</arg><notes /></iter>
+          </test>
+          <test name="lease_renew" type="script">
+            <objective>A whole exchange with the address of the iteration, then a renewal 3.5 s later: no disconnection</objective>
+            <notes />
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="yiaddr">172.20.20.20</arg><notes /></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="yiaddr">10.20.20.20</arg><notes /><results><result value="FAILED"><verdict>the snooper asked OneWifi to disconnect a client that got its lease</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="yiaddr">172.20.20.20</arg><notes /></iter>
+            <iter result="FAILED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="yiaddr">10.20.20.20</arg><notes /><results><result value="FAILED"><verdict>the snooper asked OneWifi to disconnect a client that got its lease</verdict></result></results></iter>
+          </test>
+        </iter>
+      </test>
+    </iter>
+  </test>
+</trc_db>

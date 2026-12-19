@@ -1,0 +1,31 @@
+<?xml version="1.0" ?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Copyright (C) 2026 Interpretica Unipessoal Lda -->
+<package version="1.0">
+    <description>The snooper as the gateway runs it</description>
+    <!-- @page hotspot-deployment The snooper as the gateway runs it
+          @objective The build set of the run, and the snooper started in a fresh gateway container with the NFQUEUE rule of service_gre.sh, rtrouted and a subscriber in the place of OneWifi.
+          @par Requirements: REQ-DEP-1, REQ-DEP-2
+    -->
+    <author mailto="maxim.menshikov@interpretica.io" />
+    <session track_conf="silent">
+        <run name="install_manifest">
+            <script name="install_manifest">
+                <objective>Check every entry of the build set with tapi_fs, and a control entry that must be missing. @par Requirements: REQ-DEP-1 @md</objective>
+            </script>
+        </run>
+        <run name="dut_up">
+            <script name="dut_up">
+                <objective>Start the lab, subscribe to the event of the snooper, check the addresses and a clean snooper; a subscription to an event nobody provides is the control. @par Requirements: REQ-DEP-2 @md</objective>
+            </script>
+            <arg name="build">
+                <value>vuln</value>
+                <value>fixed</value>
+            </arg>
+            <arg name="san">
+                <value>plain</value>
+                <value>asan</value>
+            </arg>
+        </run>
+    </session>
+</package>

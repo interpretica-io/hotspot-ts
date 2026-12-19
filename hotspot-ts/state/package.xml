@@ -1,0 +1,61 @@
+<?xml version="1.0" ?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Copyright (C) 2026 Interpretica Unipessoal Lda -->
+<package version="1.0">
+    <description>The DHCP state the snooper keeps per client</description>
+    <!-- @page hotspot-state The DHCP state the snooper keeps per client
+          @objective Who can make the snooper ask OneWifi to disconnect a client, how many states one client can make it keep, and a client that renews its lease.
+          @par Requirements: REQ-ST-1..4; F-3, F-6, F-9
+    -->
+    <author mailto="maxim.menshikov@interpretica.io" />
+    <session track_conf="silent">
+        <run name="chaddr_spoof">
+            <script name="chaddr_spoof">
+                <objective>Two Discovers 3.5 s apart with the chaddr of the iteration; only the client itself may start its own disconnection, and its own stalled exchange is the control. @par Requirements: REQ-ST-1, REQ-ST-4; F-3 @md</objective>
+            </script>
+            <arg name="build">
+                <value>vuln</value>
+                <value>fixed</value>
+            </arg>
+            <arg name="san">
+                <value>asan</value>
+            </arg>
+            <arg name="chaddr">
+                <value>self</value>
+                <value>victim</value>
+                <value>stranger</value>
+            </arg>
+        </run>
+        <run name="chaddr_flood">
+            <script name="chaddr_flood">
+                <objective>Discovers with invented chaddr values: the count of states and the memory of the snooper. @par Requirements: REQ-ST-2; F-6 @md</objective>
+            </script>
+            <arg name="build">
+                <value>vuln</value>
+                <value>fixed</value>
+            </arg>
+            <arg name="san">
+                <value>asan</value>
+            </arg>
+            <arg name="count">
+                <value>2000</value>
+            </arg>
+        </run>
+        <run name="lease_renew">
+            <script name="lease_renew">
+                <objective>A whole exchange with the address of the iteration, then a renewal 3.5 s later: no disconnection. @par Requirements: REQ-ST-3, REQ-ST-4; F-9 @md</objective>
+            </script>
+            <arg name="build">
+                <value>vuln</value>
+                <value>fixed</value>
+            </arg>
+            <arg name="san">
+                <value>asan</value>
+            </arg>
+            <arg name="yiaddr">
+                <value>172.20.20.20</value>
+                <value>10.20.20.20</value>
+            </arg>
+        </run>
+    </session>
+</package>

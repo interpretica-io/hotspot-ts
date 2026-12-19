@@ -1,0 +1,33 @@
+<?xml version="1.0" ?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Copyright (C) 2026 Interpretica Unipessoal Lda -->
+<package version="1.0">
+    <description>The Host Name option of a client</description>
+    <!-- @page hotspot-hostname The Host Name option of a client
+          @objective A Discover with a hostname of every length that matters for the 64-byte buffer of the snooper.
+          @par Requirements: REQ-HN-1, REQ-HN-2; F-1
+    -->
+    <author mailto="maxim.menshikov@interpretica.io" />
+    <session track_conf="silent">
+        <run name="host_name">
+            <script name="host_name">
+                <objective>A hostname of the iteration length: no memory error, the Discover passes whole, the hostname kept cut to 63 bytes. @par Requirements: REQ-HN-1, REQ-HN-2; F-1 @md</objective>
+            </script>
+            <arg name="build">
+                <value>vuln</value>
+                <value>fixed</value>
+            </arg>
+            <arg name="san">
+                <value>asan</value>
+            </arg>
+            <arg name="len">
+                <value>0</value>
+                <value>1</value>
+                <value>63</value>
+                <value>64</value>
+                <value>65</value>
+                <value>255</value>
+            </arg>
+        </run>
+    </session>
+</package>
