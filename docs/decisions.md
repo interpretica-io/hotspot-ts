@@ -143,9 +143,9 @@ data model are not tested.
 ## D-11 Build set
 `harness/make-src.sh` makes two trees from the hotspot clone: `up`
 (git archive of develop 39c772c) and `fixed` (a temporary clone with the
-three fix branches merged; a conflict stops it). `harness/build-lab.sh`
+four fix branches merged; a conflict stops it). `harness/build-lab.sh`
 builds each in the lab image, plain and with ASan (`-g -O1
--fno-omit-frame-pointer`, `-D_XB8_PRODUCT_REQ_ -DRDK_ONEWIFI`), into
+-fno-omit-frame-pointer`, `-D_XB8_PRODUCT_REQ_ -DRDK_ONEWIFI -D__686__`), into
 `$HOTSPOT_TS_BUILD/bin/snooper.{vuln,fixed}{,.asan}` with the list of
 commits in `bin/SOURCES`. deployment/install_manifest checks the set.
 
@@ -177,7 +177,23 @@ functional requirements; ETSI EN 303 645 5.6 and 5.9 the availability
 ones. No certification target.
 
 ## D-16 Findings without a fix branch are expected FAILED on both builds
-F-7, F-8 and F-9 were found while the suite was written; no fix branch
+F-7, F-8 and F-9 were found while the suite was written. F-7 now has a fix
+branch (aob/snoop-client-option82) and F-8 does not fail with `__686__`
+(D-17); F-9 keeps no fix branch
 exists for them. Their iterations are expected FAILED for the fixed
 build too, so that a later fix shows as an unexpected pass, not as
 nothing.
+
+## D-17 The lab defines `__686__` as the build of the repository does
+Context: the snooper writes the IP and UDP lengths of a changed packet
+through `bswap_16()` only when `__686__` is defined; otherwise it writes
+the IP total length in host byte order (F-8). The first lab build left
+the macro out, and relay/ip_length failed on both builds.
+Options: keep the lab without the macro and report F-8 as a bug, or
+build as the repository does. `cov_docker_script/configure_options.conf`
+of rdkcentral/hotspot passes `-D__686__` with the other product defines.
+Choice: harness/lab/build.sh passes `-D__686__`. relay/ip_length stays
+as a regression guard and is expected to pass on both builds.
+Consequence: F-8 is not reported as a bug of the published build. A
+build without the macro on a little-endian target would still write
+the wrong length; Q-1 keeps that question.

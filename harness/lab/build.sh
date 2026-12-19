@@ -13,7 +13,7 @@
 set -e
 SRC=$1; OUT=$2; SAN=$3
 LAB=$(dirname "$0")
-CFLAGS="-g -O1 -fno-omit-frame-pointer -D_XB8_PRODUCT_REQ_ -DRDK_ONEWIFI"
+CFLAGS="-g -O1 -fno-omit-frame-pointer -D_XB8_PRODUCT_REQ_ -DRDK_ONEWIFI -D__686__"
 [ "$SAN" = asan ] && CFLAGS="$CFLAGS -fsanitize=address"
 cc $CFLAGS -I"$LAB/stubs" -I"$SRC/source/hotspotfd/include" \
    -I/usr/local/include/rbus -I/usr/local/include \

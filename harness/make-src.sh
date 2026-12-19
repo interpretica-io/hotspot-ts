@@ -9,17 +9,18 @@
 # Usage: make-src.sh <hotspot-clone> <out>
 #
 #   <out>/up     develop 39c772c, as published
-#   <out>/fixed  develop 39c772c with the three fix branches merged in a
+#   <out>/fixed  develop 39c772c with the four fix branches merged in a
 #                temporary clone: aob/snoop-hostname-len (bd7e7a6),
 #                aob/snoop-option-bounds (06cb0d2), aob/snoop-client-mac
-#                (4750f1f). A conflict stops the script.
+#                (4750f1f), aob/snoop-client-option82 (1668cb2, on top of
+#                aob/snoop-option-bounds). A conflict stops the script.
 #
 # <out>/SOURCES lists the commits and the tree of each.
 set -e
 [ $# -eq 2 ] || { sed -n '6,17p' "$0"; exit 2; }
 REPO=$(cd "$1" && pwd); OUT=$2
 BASE=39c772c
-BRANCHES="aob/snoop-hostname-len aob/snoop-option-bounds aob/snoop-client-mac"
+BRANCHES="aob/snoop-hostname-len aob/snoop-option-bounds aob/snoop-client-mac aob/snoop-client-option82"
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 rm -rf "$OUT/up" "$OUT/fixed"

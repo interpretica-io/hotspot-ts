@@ -13,10 +13,10 @@ SUITE = os.path.join(TOP, 'hotspot-ts')
 GROUPS = ['host-baseline', 'deployment', 'relay', 'hostname', 'options',
           'state']
 
-# F-7: a client's option 82 before option 53 (no fix branch).
+# F-7: a client's option 82 before option 53 (aob/snoop-client-option82).
 OWN82 = 'relayed Discover: option 82 is not the snooper\'s'
-# F-8: the IP total length in host byte order (no fix branch).
-IPLEN = 'the IP total length of the changed packet is not its length'
+# F-8: the IP total length in host byte order. The build of the repository
+# defines __686__ and takes the swapped branch (decision D-17): no failure.
 # F-1: upstream snoop_addRelayAgentOptions and the 64-byte host_str.
 HOST = {
     '64': 'ASan stack-buffer-overflow WRITE in snoop_addRelayAgentOptions',
@@ -55,16 +55,14 @@ def expect(group, test, a):
             'fs_perm': ['fs.owner: /usr/bin; fs.setgid: /usr/sbin; '
                         'fs.setuid: /usr/bin; fs.setuid: /usr/sbin'],
         }.get(test, [])
-    if test == 'client_option82' and a['place'] == 'before':
-        return [OWN82]
-    if test == 'ip_length':
-        return [IPLEN]
     if test == 'lease_renew' and a['yiaddr'] != '172.20.20.20':
         return [RENEW]
     if test == 'remove_walk' and a['size'] == '4020':
         return [CUT]
     if a.get('build') != 'vuln':
         return []
+    if test == 'client_option82' and a['place'] == 'before':
+        return [OWN82]
     if test == 'host_name':
         return [HOST[a['len']]] if a['len'] in HOST else []
     if test == 'remove_walk' and a['size'] in ('3990', '4000'):

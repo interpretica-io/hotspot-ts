@@ -24,7 +24,7 @@ and the fixed builds run next to them.
 | state | F-3: Discovers with the chaddr of another client; F-6: thousands of invented chaddr values; F-9: a client that renews its lease |
 
 Every lab test runs for `build` in `vuln` (develop 39c772c) and `fixed`
-(develop with the three fix branches below merged), with ASan; the tests
+(develop with the four fix branches below merged), with ASan; the tests
 where a crash is the point (options/remove_walk, deployment/dut_up) also
 run the plain builds. A test reads the snooper's own debug lines, fails
 with `trace.target-not-reached` when the message did not reach the code
@@ -33,16 +33,18 @@ Expected results are in `conf/trc.xml`.
 
 ## Fix branches
 
-Local branches of the hotspot clone, based on develop 39c772c:
+Branches of [interpretica-io/hotspot](https://github.com/interpretica-io/hotspot), based on develop 39c772c:
 
 | Branch | Findings | Tests |
 |---|---|---|
 | aob/snoop-hostname-len (bd7e7a6) | F-1 | [hostname](hotspot-ts/hostname) |
 | aob/snoop-option-bounds (06cb0d2) | F-2, F-4, F-5 | [options](hotspot-ts/options) |
 | aob/snoop-client-mac (4750f1f) | F-3, F-6 | [state](hotspot-ts/state) |
+| aob/snoop-client-option82 (1668cb2, on top of aob/snoop-option-bounds) | F-7 | [relay/client_option82](hotspot-ts/relay) |
 
-F-7, F-8 and F-9 have no fix branch; they are expected to fail on both
-builds (D-16). The findings, with what each test observed, are in
+F-8 does not fail with `-D__686__`, which the repository's own build
+options pass (D-17). F-9 has no fix branch and is expected to fail on
+both builds (D-16). The findings, with what each test observed, are in
 [docs/findings-intake.md](docs/findings-intake.md).
 
 ## How it works

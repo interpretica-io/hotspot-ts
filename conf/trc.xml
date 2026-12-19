@@ -78,16 +78,16 @@
             <notes />
             <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="place">before</arg><notes /><results><result value="FAILED"><verdict>relayed Discover: option 82 is not the snooper's</verdict></result></results></iter>
             <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="place">after</arg><notes /></iter>
-            <iter result="FAILED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="place">before</arg><notes /><results><result value="FAILED"><verdict>relayed Discover: option 82 is not the snooper's</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="place">before</arg><notes /></iter>
             <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="place">after</arg><notes /></iter>
           </test>
           <test name="ip_length" type="script">
             <objective>The IP total length of a request or a reply the snooper changed, read by a raw socket of the gateway</objective>
             <notes />
-            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="dir">request</arg><notes /><results><result value="FAILED"><verdict>the IP total length of the changed packet is not its length</verdict></result></results></iter>
-            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="dir">reply</arg><notes /><results><result value="FAILED"><verdict>the IP total length of the changed packet is not its length</verdict></result></results></iter>
-            <iter result="FAILED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="dir">request</arg><notes /><results><result value="FAILED"><verdict>the IP total length of the changed packet is not its length</verdict></result></results></iter>
-            <iter result="FAILED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="dir">reply</arg><notes /><results><result value="FAILED"><verdict>the IP total length of the changed packet is not its length</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="dir">request</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="dir">reply</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="dir">request</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="dir">reply</arg><notes /></iter>
           </test>
         </iter>
       </test>
