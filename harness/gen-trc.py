@@ -38,6 +38,9 @@ CUT = ('trace.target-not-reached: the snooper did not walk the options of '
        'the message')
 # F-10: recv() fails with ENOBUFS and the snooper calls exit().
 BURST = 'the snooper ended with status 0'
+# F-3 through a reply: upstream lets any message expire the timer.
+REPLY = ('a message the client cannot prove it sent let the timer of a '
+         'client state expire')
 # F-4, F-5, F-3, F-6, F-9.
 STALE = 'relayed B carries option 224 of the message before'
 SHORT = ('the short packet passed longer, with bytes the client did not '
@@ -63,10 +66,12 @@ def expect(group, test, a):
         return [CUT]
     if a.get('build') != 'vuln':
         return []
-    if test == 'client_option82' and a['place'] == 'before':
+    if test == 'client_option82' and a['place'] in ('before', 'padded'):
         return [OWN82]
     if test == 'burst':
         return [BURST]
+    if test == 'reply_spoof':
+        return [REPLY]
     if test == 'host_name':
         return [HOST[a['len']]] if a['len'] in HOST else []
     if test == 'remove_walk' and a['size'] in ('3990', '4000'):

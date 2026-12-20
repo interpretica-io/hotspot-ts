@@ -11,9 +11,9 @@
 #   <out>/up     develop 39c772c, as published
 #   <out>/fixed  develop 39c772c with the five fix branches merged in a
 #                temporary clone: aob/snoop-hostname-len (0bc4de2),
-#                aob/snoop-option-bounds (4b50162), aob/snoop-client-mac
-#                (501a524), aob/snoop-client-option82 (e889db3, on top of
-#                aob/snoop-option-bounds), aob/snoop-recv-enobufs (4741b0b).
+#                aob/snoop-option-bounds (5285e35), aob/snoop-client-mac
+#                (b4b4887), aob/snoop-client-option82 (24fad14, on top of
+#                aob/snoop-option-bounds and aob/snoop-client-mac), aob/snoop-recv-enobufs (4741b0b).
 #                A conflict stops the script.
 #
 # <out>/SOURCES lists the commits and the tree of each.
@@ -21,7 +21,9 @@ set -e
 [ $# -eq 2 ] || { sed -n '6,17p' "$0"; exit 2; }
 REPO=$(cd "$1" && pwd); OUT=$2
 BASE=39c772c
-BRANCHES="aob/snoop-hostname-len aob/snoop-option-bounds aob/snoop-client-mac aob/snoop-client-option82 aob/snoop-recv-enobufs"
+# aob/snoop-client-option82 carries the commits of aob/snoop-option-bounds
+# and aob/snoop-client-mac, so it stands for both in the merge.
+BRANCHES="aob/snoop-hostname-len aob/snoop-client-option82 aob/snoop-recv-enobufs"
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 rm -rf "$OUT/up" "$OUT/fixed"

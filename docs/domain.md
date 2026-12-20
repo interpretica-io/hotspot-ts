@@ -20,7 +20,7 @@ OneWifi on rbus (`RejectAssociatedClient`), which disconnects it.
 
 Code under test: develop 39c772c. Fixed build: develop with the local
 branches aob/snoop-hostname-len (0bc4de2), aob/snoop-option-bounds
-(4b50162) and aob/snoop-client-mac (501a524) merged
+(5285e35) and aob/snoop-client-mac (b4b4887) merged
 (`harness/make-src.sh`).
 
 ## Environment and impact

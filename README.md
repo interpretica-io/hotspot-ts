@@ -38,9 +38,9 @@ Branches of [interpretica-io/hotspot](https://github.com/interpretica-io/hotspot
 | Branch | Findings | Tests |
 |---|---|---|
 | aob/snoop-hostname-len (0bc4de2) | F-1 | [hostname](hotspot-ts/hostname) |
-| aob/snoop-option-bounds (4b50162) | F-2, F-4, F-5 | [options](hotspot-ts/options) |
-| aob/snoop-client-mac (501a524) | F-3, F-6 | [state](hotspot-ts/state) |
-| aob/snoop-client-option82 (e889db3, on top of aob/snoop-option-bounds) | F-7 | [relay/client_option82](hotspot-ts/relay) |
+| aob/snoop-option-bounds (5285e35) | F-2, F-4, F-5 | [options](hotspot-ts/options) |
+| aob/snoop-client-mac (b4b4887) | F-3, F-6 | [state](hotspot-ts/state) |
+| aob/snoop-client-option82 (24fad14, on top of aob/snoop-option-bounds and aob/snoop-client-mac) | F-7 | [relay/client_option82](hotspot-ts/relay) |
 | aob/snoop-recv-enobufs (4741b0b) | F-10 | [relay/burst](hotspot-ts/relay) |
 
 F-8 does not fail with `-D__686__`, which the repository's own build

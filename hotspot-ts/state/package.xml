@@ -57,5 +57,22 @@
                 <value>10.20.20.20</value>
             </arg>
         </run>
+        <run name="reply_spoof">
+            <script name="reply_spoof">
+                <objective>An Offer, an Ack or an unknown type with the chaddr of a client whose timer ran out: no event; the client's own Discover raises it. @par Requirements: REQ-ST-1; F-3 @md</objective>
+            </script>
+            <arg name="build">
+                <value>vuln</value>
+                <value>fixed</value>
+            </arg>
+            <arg name="san">
+                <value>asan</value>
+            </arg>
+            <arg name="type">
+                <value>offer</value>
+                <value>ack</value>
+                <value>other</value>
+            </arg>
+        </run>
     </session>
 </package>

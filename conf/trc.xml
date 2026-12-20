@@ -74,12 +74,14 @@
             <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><notes /></iter>
           </test>
           <test name="client_option82" type="script">
-            <objective>A Discover with the client's own option 82 before or after option 53: only the snooper's may pass</objective>
+            <objective>A Discover with the client's own option 82 before or after option 53, or behind two PAD options: only the snooper's may pass</objective>
             <notes />
             <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="place">before</arg><notes /><results><result value="FAILED"><verdict>relayed Discover: option 82 is not the snooper's</verdict></result></results></iter>
             <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="place">after</arg><notes /></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="place">padded</arg><notes /><results><result value="FAILED"><verdict>relayed Discover: option 82 is not the snooper's</verdict></result></results></iter>
             <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="place">before</arg><notes /></iter>
             <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="place">after</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="place">padded</arg><notes /></iter>
           </test>
           <test name="ip_length" type="script">
             <objective>The IP total length of a request or a reply the snooper changed, read by a raw socket of the gateway</objective>
@@ -171,6 +173,12 @@
             <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="ip_len">271</arg><notes /></iter>
             <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="ip_len">300</arg><notes /></iter>
           </test>
+          <test name="remove_long" type="script">
+            <objective>A server Offer longer than 576 bytes with option 82 first: option 82 removed, every other option kept</objective>
+            <notes />
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="size">900</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="size">900</arg><notes /></iter>
+          </test>
         </iter>
       </test>
       <test name="state" type="package">
@@ -201,6 +209,16 @@
             <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="yiaddr">10.20.20.20</arg><notes /><results><result value="FAILED"><verdict>the snooper asked OneWifi to disconnect a client that got its lease</verdict></result></results></iter>
             <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="yiaddr">172.20.20.20</arg><notes /></iter>
             <iter result="FAILED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="yiaddr">10.20.20.20</arg><notes /><results><result value="FAILED"><verdict>the snooper asked OneWifi to disconnect a client that got its lease</verdict></result></results></iter>
+          </test>
+          <test name="reply_spoof" type="script">
+            <objective>An Offer, an Ack or an unknown type with the chaddr of a client whose timer ran out: no event; the client's own Discover raises it</objective>
+            <notes />
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="type">offer</arg><notes /><results><result value="FAILED"><verdict>a message the client cannot prove it sent let the timer of a client state expire</verdict></result></results></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="type">ack</arg><notes /><results><result value="FAILED"><verdict>a message the client cannot prove it sent let the timer of a client state expire</verdict></result></results></iter>
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="type">other</arg><notes /><results><result value="FAILED"><verdict>a message the client cannot prove it sent let the timer of a client state expire</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="type">offer</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="type">ack</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="type">other</arg><notes /></iter>
           </test>
         </iter>
       </test>

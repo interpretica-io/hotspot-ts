@@ -64,5 +64,20 @@
                 <value>300</value>
             </arg>
         </run>
+        <run name="remove_long">
+            <script name="remove_long">
+                <objective>A server Offer longer than 576 bytes with option 82 first: option 82 removed, every other option kept. @par Requirements: REQ-RLY-2, REQ-OPT-1 @md</objective>
+            </script>
+            <arg name="build">
+                <value>vuln</value>
+                <value>fixed</value>
+            </arg>
+            <arg name="san">
+                <value>asan</value>
+            </arg>
+            <arg name="size">
+                <value>900</value>
+            </arg>
+        </run>
     </session>
 </package>

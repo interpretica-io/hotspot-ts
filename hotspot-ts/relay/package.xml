@@ -23,7 +23,7 @@
         </run>
         <run name="client_option82">
             <script name="client_option82">
-                <objective>A Discover with the client's own option 82 before or after option 53: only the snooper's may pass. @par Requirements: REQ-RLY-3; F-7 @md</objective>
+                <objective>A Discover with the client's own option 82 before or after option 53, or behind two PAD options: only the snooper's may pass. @par Requirements: REQ-RLY-3; F-7 @md</objective>
             </script>
             <arg name="build">
                 <value>vuln</value>
@@ -35,6 +35,7 @@
             <arg name="place">
                 <value>before</value>
                 <value>after</value>
+                <value>padded</value>
             </arg>
         </run>
         <run name="ip_length">

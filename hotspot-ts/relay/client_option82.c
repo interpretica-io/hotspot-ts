@@ -6,7 +6,10 @@
  * A relay agent that trusts no client must not forward the Relay Agent
  * Information a client wrote (RFC 3046, section 2.1; the snooper runs in
  * forward_and_replace mode). The client sends a Discover with an option
- * 82 of its own ("evil" as the circuit ID), before option 53 or after it.
+ * 82 of its own ("evil" as the circuit ID), before option 53 or after it,
+ * or before it behind two PAD options. With option 82 first, byte 270 that
+ * the snooper once read as the type holds the circuit ID sub-option code 1,
+ * a Discover by chance; the PAD options move option 53 off that byte.
  * What reaches the server side must carry exactly one option 82: the
  * snooper's, with its circuit ID and the client's MAC address.
  *
@@ -24,13 +27,16 @@
 
 /* A Discover with the client's own option 82 before or after option 53. */
 static void
-make_msg(te_dbuf *msg, bool before)
+make_msg(te_dbuf *msg, bool before, bool padded)
 {
+    static const uint8_t pads[] = { 0, 0 };
     static const uint8_t evil[] = { 1, 4, 'e', 'v', 'i', 'l' };
     static const char    host[] = "abc";
     uint8_t              type = HOTSPOT_TS_DISCOVER;
 
     hotspot_ts_dhcp_start(msg, type, HOTSPOT_TS_CL_MAC, NULL);
+    if (padded)
+        hotspot_ts_dhcp_raw(msg, pads, sizeof(pads));
     if (before)
         hotspot_ts_dhcp_opt(msg, HOTSPOT_TS_OPT_AGENT, evil, sizeof(evil));
     hotspot_ts_dhcp_opt(msg, HOTSPOT_TS_OPT_MSG_TYPE, &type, 1);
@@ -55,6 +61,7 @@ main(int argc, char **argv)
     te_dbuf            got = TE_DBUF_INIT(0);
     te_string          why = TE_STRING_INIT;
     bool               before;
+    bool               padded;
     te_errno           send_rc;
 
     memset(&ctx, 0, sizeof(ctx));
@@ -62,13 +69,14 @@ main(int argc, char **argv)
     TEST_GET_STRING_PARAM(build);
     TEST_GET_STRING_PARAM(san);
     TEST_GET_STRING_PARAM(place);
-    before = strcmp(place, "before") == 0;
+    before = strcmp(place, "after") != 0;
+    padded = strcmp(place, "padded") == 0;
     CHECK_RC(hotspot_ts_ctx_init(&ctx, build, san));
 
     TEST_STEP("Start the lab with %s", hotspot_ts_build_name(&ctx));
     CHECK_RC(hotspot_ts_start(&ctx, NULL));
     CHECK_RC(hotspot_ts_flow_open(&ctx, &flow));
-    make_msg(&msg, before);
+    make_msg(&msg, before, padded);
 
     TEST_STEP("Known-bad control: the Discover to a port with no hook");
     CHECK_RC(hotspot_ts_control_send(&ctx, &flow, &msg, &got));
