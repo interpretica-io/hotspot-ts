@@ -19,8 +19,8 @@ client: a client whose DHCP does not finish within 3 s is reported to
 OneWifi on rbus (`RejectAssociatedClient`), which disconnects it.
 
 Code under test: develop 39c772c. Fixed build: develop with the local
-branches aob/snoop-hostname-len (bd7e7a6), aob/snoop-option-bounds
-(06cb0d2) and aob/snoop-client-mac (4750f1f) merged
+branches aob/snoop-hostname-len (0bc4de2), aob/snoop-option-bounds
+(4b50162) and aob/snoop-client-mac (501a524) merged
 (`harness/make-src.sh`).
 
 ## Environment and impact

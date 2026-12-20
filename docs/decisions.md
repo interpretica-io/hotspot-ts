@@ -143,7 +143,7 @@ data model are not tested.
 ## D-11 Build set
 `harness/make-src.sh` makes two trees from the hotspot clone: `up`
 (git archive of develop 39c772c) and `fixed` (a temporary clone with the
-four fix branches merged; a conflict stops it). `harness/build-lab.sh`
+five fix branches merged; a conflict stops it). `harness/build-lab.sh`
 builds each in the lab image, plain and with ASan (`-g -O1
 -fno-omit-frame-pointer`, `-D_XB8_PRODUCT_REQ_ -DRDK_ONEWIFI -D__686__`), into
 `$HOTSPOT_TS_BUILD/bin/snooper.{vuln,fixed}{,.asan}` with the list of
@@ -197,3 +197,17 @@ as a regression guard and is expected to pass on both builds.
 Consequence: F-8 is not reported as a bug of the published build. A
 build without the macro on a little-endian target would still write
 the wrong length; Q-1 keeps that question.
+
+## D-18 Drops of the queue come from /proc through file RPCs
+Context: relay/burst must show that the burst filled the socket of the
+snooper, or a surviving snooper proves nothing. The kernel counts the
+packets it could not hand to the socket in the user_dropped column of
+/proc/net/netfilter/nfnetlink_queue of the network namespace.
+Options: a tsf module (none covers nfnetlink_queue), libnetfilter_queue
+over a native RPC (it reads no counters), or the /proc file.
+Choice: `hotspot_ts_queue_drops()` in lib/hotspot_ts_io.c reads the file
+with rpc_open()/rpc_read() on the RPC server in the gateway namespace
+(D-3) and parses it in one place; a line with other than nine numbers is
+TE_EPROTO, never zero drops. The burst itself is rpc_simple_sender() of
+TE on a connected UDP socket of the client.
+Consequence: the control of relay/burst is the growth of user_dropped.

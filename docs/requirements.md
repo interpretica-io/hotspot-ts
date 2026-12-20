@@ -23,6 +23,7 @@ derived, A = assumption (open-questions.md).
 | REQ-OPT-2 | D, K F-4 | A relayed message carries no byte of an earlier packet | security | medium | verifiable | options/stale_walk |
 | REQ-OPT-3 | D, K F-5 | A UDP packet too short for a DHCP message passes as it was sent | robustness | medium | verifiable | options/short_packet |
 | REQ-AV-1 | E 5.9, D | After any message of a client, the snooper still runs and relays the next Discover | reliability | high | verifiable | options/remove_walk (every iteration) |
+| REQ-AV-2 | E 5.9, D, K F-10 | A client that sends faster than the snooper handles packets does not end the snooper; it relays the next Discover with its option 82 | reliability | high | verifiable: the kernel counts the drops (D-18) | relay/burst |
 | REQ-ST-1 | D, K F-3 | Only the client whose frame carries a chaddr can start the disconnection of that address | security | high | verifiable | state/chaddr_spoof |
 | REQ-ST-2 | D, K F-6 | The snooper keeps no client state for an address that sent no frame | robustness | medium | verifiable | state/chaddr_flood |
 | REQ-ST-3 | D, K F-9 | A client that got a lease is not disconnected when it renews it | functional | high | assumption A-1 (the meaning of 172.20.20.20) | state/lease_renew |

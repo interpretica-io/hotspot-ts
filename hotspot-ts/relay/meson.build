@@ -1,6 +1,6 @@
 # Copyright (C) 2026 Interpretica Unipessoal Lda
 # SPDX-License-Identifier: Apache-2.0
-tests = [ 'exchange', 'client_option82', 'ip_length' ]
+tests = [ 'exchange', 'client_option82', 'ip_length', 'burst' ]
 foreach test : tests
     test_exe = test
     test_c = test + '.c'

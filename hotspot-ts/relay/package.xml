@@ -4,8 +4,8 @@
 <package version="1.0">
     <description>Option 82 on the way through the gateway</description>
     <!-- @page hotspot-relay Option 82 on the way through the gateway
-          @objective A whole DHCP exchange through the snooper, a client that sends its own option 82, and the IP header of a packet the snooper changed.
-          @par Requirements: REQ-RLY-1..4; F-7, F-8
+          @objective A whole DHCP exchange through the snooper, a client that sends its own option 82, the IP header of a packet the snooper changed, and a burst of datagrams that fills the socket of the queue.
+          @par Requirements: REQ-RLY-1..4, REQ-AV-2; F-7, F-8, F-10
     -->
     <author mailto="maxim.menshikov@interpretica.io" />
     <session track_conf="silent">
@@ -51,6 +51,24 @@
             <arg name="dir">
                 <value>request</value>
                 <value>reply</value>
+            </arg>
+        </run>
+        <run name="burst">
+            <script name="burst">
+                <objective>Short datagrams to port 67 as fast as the client can send: the snooper must survive the drops of its queue and relay the next Discover. @par Requirements: REQ-AV-2; F-10 @md</objective>
+            </script>
+            <arg name="build">
+                <value>vuln</value>
+                <value>fixed</value>
+            </arg>
+            <arg name="san">
+                <value>asan</value>
+            </arg>
+            <arg name="seconds">
+                <value>3</value>
+            </arg>
+            <arg name="size">
+                <value>1400</value>
             </arg>
         </run>
     </session>

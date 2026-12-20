@@ -20,6 +20,7 @@
 | REQ-OPT-2 | options/stale_walk |
 | REQ-OPT-3 | options/short_packet |
 | REQ-AV-1 | options/remove_walk (every iteration), deployment/dut_up |
+| REQ-AV-2 | relay/burst |
 | REQ-ST-1 | state/chaddr_spoof |
 | REQ-ST-2 | state/chaddr_flood |
 | REQ-ST-3 | state/lease_renew |
@@ -40,6 +41,7 @@
 | relay/exchange | REQ-RLY-1, REQ-RLY-2 | positive control of the relay |
 | relay/client_option82 | REQ-RLY-3 | F-7 |
 | relay/ip_length | REQ-RLY-4 | F-8 |
+| relay/burst | REQ-AV-2 | F-10 |
 | hostname/host_name | REQ-HN-1, REQ-HN-2 | F-1 |
 | options/remove_walk | REQ-OPT-1, REQ-AV-1 | F-2 |
 | options/stale_walk | REQ-OPT-2 | F-4 |

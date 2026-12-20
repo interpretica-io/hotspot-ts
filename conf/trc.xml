@@ -89,6 +89,12 @@
             <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="dir">request</arg><notes /></iter>
             <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="dir">reply</arg><notes /></iter>
           </test>
+          <test name="burst" type="script">
+            <objective>Short datagrams to port 67 as fast as the client can send: the snooper must survive the drops of its queue and relay the next Discover</objective>
+            <notes />
+            <iter result="FAILED"><arg name="build">vuln</arg><arg name="san">asan</arg><arg name="seconds">3</arg><arg name="size">1400</arg><notes /><results><result value="FAILED"><verdict>the snooper ended with status 0</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="san">asan</arg><arg name="seconds">3</arg><arg name="size">1400</arg><notes /></iter>
+          </test>
         </iter>
       </test>
       <test name="hostname" type="package">

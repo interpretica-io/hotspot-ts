@@ -12,6 +12,7 @@
 | UDP packets of 28 to 300 bytes after a whole Discover | F-5 | options/short_packet |
 | Discovers with thousands of invented chaddr values | F-6 | state/chaddr_flood |
 | A client's own option 82 before and after option 53 | RFC 3046 2.1, found by the suite (F-7) | relay/client_option82 |
+| A burst faster than the snooper: drops of the queue socket | found by the suite while chaddr_flood ran (F-10) | relay/burst |
 | IP total length after the change, both directions | found while reading the handler (F-8) | relay/ip_length |
 | A renewal after a whole exchange with and without the address 172.20.20.20 | found while reading the handler (F-9) | state/lease_renew |
 | A client that sends Offer or Ack to port 68 of the gateway (spoofed server) | EP2 | rejected for now: in the lab the gateway is the receiver of port 68 too (D-1), so the test would show the same path as relay/exchange; needs the bridge topology (Q-2) |

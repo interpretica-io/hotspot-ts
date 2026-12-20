@@ -78,6 +78,9 @@ main(int argc, char **argv)
         ctx.cl_net->silent = true;
         CHECK_RC(hotspot_ts_send(&ctx, HOTSPOT_TS_SIDE_CL, s,
                                  HOTSPOT_TS_GW_IP, 67, msg.ptr, msg.len));
+        /* Keep below the rate that fills the queue socket (F-10). */
+        if (i % 100 == 99)
+            te_msleep(20);
     }
     te_motivated_msleep(2000, "let the snooper take the Discovers");
 

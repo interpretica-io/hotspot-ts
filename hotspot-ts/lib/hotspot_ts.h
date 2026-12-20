@@ -266,6 +266,23 @@ extern int hotspot_ts_udp(hotspot_ts_ctx *ctx, hotspot_ts_side side,
 /** A raw socket of the gateway that sees every UDP packet it gets. */
 extern int hotspot_ts_raw_udp(hotspot_ts_ctx *ctx);
 
+/**
+ * The user_dropped counter of an NFQUEUE of the gateway: packets the kernel
+ * dropped because the socket of the snooper was full. @p bound is false
+ * when no program holds the queue.
+ */
+extern te_errno hotspot_ts_queue_drops(hotspot_ts_ctx *ctx,
+                                       unsigned int queue, bool *bound,
+                                       unsigned long *user_dropped);
+
+/**
+ * Send UDP datagrams of @p size bytes from the client to an address and
+ * port as fast as the client can, for @p seconds (rpc_simple_sender).
+ */
+extern te_errno hotspot_ts_burst(hotspot_ts_ctx *ctx, const char *ip,
+                                 uint16_t port, unsigned int size,
+                                 unsigned int seconds, uint64_t *sent);
+
 /** Send bytes from a socket of a role to an address and port. */
 extern te_errno hotspot_ts_send(hotspot_ts_ctx *ctx, hotspot_ts_side side,
                                 int s, const char *ip, uint16_t port,

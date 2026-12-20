@@ -22,6 +22,7 @@
 #include "logger_api.h"
 #include "tapi_rpc_unistd.h"
 #include "tapi_rpc_socket.h"
+#include "tapi_rpc_misc.h"
 #include "hotspot_ts.h"
 
 /* The largest datagram the suite takes: a whole IPv4 packet. */
@@ -180,4 +181,78 @@ hotspot_ts_control_send(hotspot_ts_ctx *ctx, hotspot_ts_flow *flow,
 {
     return flow_send(ctx, HOTSPOT_TS_SIDE_CL, flow->cl,
                      HOTSPOT_TS_PORT_UNHOOKED, flow->gw_ctl, msg, got);
+}
+
+/*
+ * /proc/net/netfilter/nfnetlink_queue of the gateway, read with TE file
+ * RPCs in its network namespace (decision D-18). One line per bound
+ * queue: queue_num portid queue_total copy_mode copy_range queue_dropped
+ * user_dropped id_sequence 1. A line that does not read so is an error.
+ */
+te_errno
+hotspot_ts_queue_drops(hotspot_ts_ctx *ctx, unsigned int queue,
+                       bool *bound, unsigned long *user_dropped)
+{
+    char           buf[4096];
+    char          *line;
+    char          *save = NULL;
+    size_t         len = 0;
+    ssize_t        n;
+    int            fd;
+
+    *bound = false;
+    *user_dropped = 0;
+    RPC_AWAIT_ERROR(ctx->gw_net);
+    fd = rpc_open(ctx->gw_net, "/proc/net/netfilter/nfnetlink_queue",
+                  RPC_O_RDONLY, 0);
+    if (fd < 0)
+        return RPC_ERRNO(ctx->gw_net);
+    do {
+        n = rpc_read(ctx->gw_net, fd, buf + len, sizeof(buf) - 1 - len);
+        if (n > 0)
+            len += n;
+    } while (n > 0 && len < sizeof(buf) - 1);
+    rpc_close(ctx->gw_net, fd);
+    buf[len] = '\0';
+
+    for (line = strtok_r(buf, "\n", &save); line != NULL;
+         line = strtok_r(NULL, "\n", &save))
+    {
+        unsigned long f[9];
+
+        if (sscanf(line, "%lu %lu %lu %lu %lu %lu %lu %lu %lu", &f[0], &f[1],
+                   &f[2], &f[3], &f[4], &f[5], &f[6], &f[7], &f[8]) != 9)
+        {
+            ERROR("nfnetlink_queue line not understood: '%s'", line);
+            return TE_RC(TE_TAPI, TE_EPROTO);
+        }
+        if (f[0] == queue)
+        {
+            *bound = true;
+            *user_dropped = f[6];
+        }
+    }
+    return 0;
+}
+
+te_errno
+hotspot_ts_burst(hotspot_ts_ctx *ctx, const char *ip, uint16_t port,
+                 unsigned int size, unsigned int seconds, uint64_t *sent)
+{
+    struct sockaddr_in sin;
+    int                s;
+    int                rc;
+
+    memset(&sin, 0, sizeof(sin));
+    sin.sin_family = AF_INET;
+    sin.sin_port = htons(port);
+    if (inet_pton(AF_INET, ip, &sin.sin_addr) != 1)
+        return TE_RC(TE_TAPI, TE_EINVAL);
+    s = rpc_socket(ctx->cl_net, RPC_PF_INET, RPC_SOCK_DGRAM, RPC_PROTO_DEF);
+    rpc_connect(ctx->cl_net, s, SA(&sin));
+    RPC_AWAIT_ERROR(ctx->cl_net);
+    rc = rpc_simple_sender(ctx->cl_net, s, size, size, 1, 0, 0, 1, seconds,
+                           sent, 1);
+    rpc_close(ctx->cl_net, s);
+    return rc < 0 ? RPC_ERRNO(ctx->cl_net) : 0;
 }

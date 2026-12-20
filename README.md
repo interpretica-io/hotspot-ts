@@ -24,7 +24,7 @@ and the fixed builds run next to them.
 | state | F-3: Discovers with the chaddr of another client; F-6: thousands of invented chaddr values; F-9: a client that renews its lease |
 
 Every lab test runs for `build` in `vuln` (develop 39c772c) and `fixed`
-(develop with the four fix branches below merged), with ASan; the tests
+(develop with the five fix branches below merged), with ASan; the tests
 where a crash is the point (options/remove_walk, deployment/dut_up) also
 run the plain builds. A test reads the snooper's own debug lines, fails
 with `trace.target-not-reached` when the message did not reach the code
@@ -37,10 +37,11 @@ Branches of [interpretica-io/hotspot](https://github.com/interpretica-io/hotspot
 
 | Branch | Findings | Tests |
 |---|---|---|
-| aob/snoop-hostname-len (bd7e7a6) | F-1 | [hostname](hotspot-ts/hostname) |
-| aob/snoop-option-bounds (06cb0d2) | F-2, F-4, F-5 | [options](hotspot-ts/options) |
-| aob/snoop-client-mac (4750f1f) | F-3, F-6 | [state](hotspot-ts/state) |
-| aob/snoop-client-option82 (1668cb2, on top of aob/snoop-option-bounds) | F-7 | [relay/client_option82](hotspot-ts/relay) |
+| aob/snoop-hostname-len (0bc4de2) | F-1 | [hostname](hotspot-ts/hostname) |
+| aob/snoop-option-bounds (4b50162) | F-2, F-4, F-5 | [options](hotspot-ts/options) |
+| aob/snoop-client-mac (501a524) | F-3, F-6 | [state](hotspot-ts/state) |
+| aob/snoop-client-option82 (e889db3, on top of aob/snoop-option-bounds) | F-7 | [relay/client_option82](hotspot-ts/relay) |
+| aob/snoop-recv-enobufs (4741b0b) | F-10 | [relay/burst](hotspot-ts/relay) |
 
 F-8 does not fail with `-D__686__`, which the repository's own build
 options pass (D-17). F-9 has no fix branch and is expected to fail on
